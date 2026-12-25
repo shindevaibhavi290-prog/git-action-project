@@ -1,5 +1,5 @@
-
-name: Deploy Website to EC2
+```yaml
+name: Deploy Website to AWS EC2
 
 on:
   push:
@@ -15,50 +15,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Configure SSH
+      - name: Setup SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Prepare SSH connection
+      - name: Verify SSH Host
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
           mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Prepare deployment directory
+      - name: Copy HTML File to EC2
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          scp index.html "$EC2_USER@$EC2_HOST:/tmp/index.html"
+
+      - name: Deploy Website
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
           ssh "$EC2_USER@$EC2_HOST" \
-            'mkdir -p /home/ec2-user/site'
+            'sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd && curl -fsS http://localhost/ >/dev/null'
 
-      - name: Copy website files
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-        run: |
-          scp index.html style.css script.js \
-            "$EC2_USER@$EC2_HOST:/home/ec2-user/site/"
-
-      - name: Deploy website
-        env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
-        run: |
-          ssh "$EC2_USER@$EC2_HOST" <<'EOF'
-            set -e
-            sudo cp /home/ec2-user/site/index.html /var/www/html/
-            sudo cp /home/ec2-user/site/style.css /var/www/html/
-            sudo cp /home/ec2-user/site/script.js /var/www/html/
-            sudo systemctl reload httpd
-            curl -fsS http://localhost/ > /dev/null
-            echo "Website deployment successful!"
-          EOF
+      - name: Deployment Success
+        run: echo "Website deployed successfully on AWS EC2!"
+```
