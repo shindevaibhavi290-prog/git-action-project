@@ -1,0 +1,64 @@
+
+name: Deploy Website to EC2
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      - name: Prepare SSH connection
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Prepare deployment directory
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          ssh "$EC2_USER@$EC2_HOST" \
+            'mkdir -p /home/ec2-user/site'
+
+      - name: Copy website files
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          scp index.html style.css script.js \
+            "$EC2_USER@$EC2_HOST:/home/ec2-user/site/"
+
+      - name: Deploy website
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          ssh "$EC2_USER@$EC2_HOST" <<'EOF'
+            set -e
+            sudo cp /home/ec2-user/site/index.html /var/www/html/
+            sudo cp /home/ec2-user/site/style.css /var/www/html/
+            sudo cp /home/ec2-user/site/script.js /var/www/html/
+            sudo systemctl reload httpd
+            curl -fsS http://localhost/ > /dev/null
+            echo "Website deployment successful!"
+          EOF
