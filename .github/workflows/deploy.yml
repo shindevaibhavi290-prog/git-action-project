@@ -1,11 +1,10 @@
 ```yaml
 name: Deploy Website to AWS EC2
 
-on:
+'on':
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 permissions:
@@ -13,17 +12,14 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy HTML Website
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Source Code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Validate Website File
-        run: |
-          test -f index.html
-          echo "index.html found successfully"
+      - name: Check HTML File
+        run: test -f index.html
 
       - name: Configure SSH
         uses: webfactory/ssh-agent@v0.9.0
@@ -38,25 +34,20 @@ jobs:
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Copy Website to EC2
+      - name: Copy Website
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          scp index.html \
-            "$EC2_USER@$EC2_HOST:/tmp/index.html"
+          scp index.html "$EC2_USER@$EC2_HOST:/tmp/index.html"
 
-      - name: Install Website and Restart Apache
+      - name: Deploy Website
         env:
           EC2_HOST: ${{ secrets.EC2_HOST }}
           EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh "$EC2_USER@$EC2_HOST" \
-            'sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html &&
-             sudo systemctl enable --now httpd &&
-             sudo systemctl reload httpd &&
-             curl -fsS http://localhost/ >/dev/null'
+          ssh "$EC2_USER@$EC2_HOST" 'sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd && curl -fsS http://localhost/ >/dev/null'
 
       - name: Deployment Complete
-        run: echo "Website deployed successfully to AWS EC2!"
+        run: echo "Website deployed successfully!"
 ```
