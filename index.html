@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DevOps CI/CD deployment project using GitHub Actions and AWS EC2.">
     <title>DevOps CI/CD Project</title>
 
     <style>
@@ -12,104 +13,487 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --bg: #071426;
+            --panel: #112744;
+            --blue: #1687ff;
+            --cyan: #22d3ee;
+            --text: #f8fafc;
+            --muted: #c0ccdc;
+            --green: #22e65b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #0b1120;
-            color: #f8fafc;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(135deg, #071426, #0b1f3d, #071426);
+            color: var(--text);
             line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
         }
 
         header {
-            padding: 20px 8%;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             flex-wrap: wrap;
-            gap: 15px;
-            background: #111c31;
-            border-bottom: 1px solid #263650;
+            gap: 18px;
+            padding: 18px 6%;
+            background: #071426;
+            border-bottom: 1px solid #24446b;
         }
 
         .logo {
-            color: #22d3ee;
-            font-size: 22px;
-            font-weight: bold;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--cyan);
         }
 
         nav {
             display: flex;
-            gap: 20px;
+            gap: 22px;
             flex-wrap: wrap;
         }
 
         nav a {
-            color: #cbd5e1;
             text-decoration: none;
+            color: var(--muted);
         }
 
         nav a:hover {
-            color: #22d3ee;
+            color: var(--cyan);
         }
 
         .hero {
+            max-width: 1150px;
+            margin: auto;
+            padding: 75px 24px;
             text-align: center;
-            padding: 90px 20px;
-            background: linear-gradient(135deg, #172554, #0b1120);
         }
 
-        .tag {
+        .badge {
             display: inline-block;
-            color: #4ade80;
-            border: 1px solid #4ade80;
-            border-radius: 30px;
-            padding: 6px 14px;
+            padding: 7px 16px;
             margin-bottom: 22px;
+            border: 1px solid var(--green);
+            border-radius: 30px;
+            color: var(--green);
+            background: #22e65b12;
         }
 
         h1 {
-            font-size: clamp(34px, 6vw, 58px);
-            line-height: 1.2;
-            margin-bottom: 20px;
+            font-size: clamp(2.4rem, 6vw, 4.5rem);
+            line-height: 1.12;
+            margin-bottom: 22px;
         }
 
-        .highlight {
-            color: #22d3ee;
+        .gradient {
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         .hero p {
-            max-width: 700px;
+            max-width: 720px;
             margin: 0 auto 28px;
-            color: #cbd5e1;
-            font-size: 18px;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
 
         .button {
             display: inline-block;
-            margin: 6px;
-            padding: 12px 20px;
-            border-radius: 8px;
-            background: #2563eb;
-            color: white;
+            padding: 12px 22px;
+            border-radius: 9px;
             text-decoration: none;
             font-weight: bold;
+            border: 1px solid var(--blue);
+            transition: 0.2s;
         }
 
-        .button.secondary {
+        .primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .secondary {
             background: transparent;
-            border: 1px solid #64748b;
+            color: white;
         }
 
         .button:hover {
+            transform: translateY(-2px);
             opacity: 0.85;
         }
 
         section.content {
             max-width: 1100px;
             margin: auto;
-            padding: 55px 22px;
+            padding: 45px 22px;
         }
 
         .section-title {
             text-align: center;
             font-size: 30px;
-            margin-bottom: 12px
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #142d4d, #0d1e35);
+            border: 1px solid #294d78;
+            border-radius: 14px;
+            padding: 24px;
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--cyan);
+        }
+
+        .card .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #68b8ff;
+            margin-bottom: 9px;
+        }
+
+        .card p {
+            color: var(--muted);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 16px;
+        }
+
+        .step {
+            background: var(--panel);
+            border: 1px solid #294d78;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            margin-bottom: 12px;
+            border-radius: 50%;
+            background: var(--blue);
+            font-weight: bold;
+        }
+
+        .step p {
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: #073b32;
+            border: 2px solid var(--green);
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .status-icon {
+            font-size: 2.5rem;
+        }
+
+        .status h2 {
+            color: var(--green);
+        }
+
+        .status p {
+            color: var(--muted);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            border: 1px solid #2867a0;
+            border-radius: 20px;
+            padding: 5px 12px;
+            background: #102e50;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 18px;
+            margin-top: 30px;
+            border-top: 1px solid #24446b;
+            color: var(--muted);
+        }
+
+        footer strong {
+            color: var(--cyan);
+        }
+
+        @media (max-width: 600px) {
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 14px;
+            }
+
+            .hero {
+                padding: 55px 20px;
+            }
+
+            .section-title {
+                font-size: 25px;
+            }
+
+            .status {
+                text-align: center;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">☁ DevOps Project</div>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#technologies">Technologies</a>
+            <a href="#pipeline">Pipeline</a>
+            <a href="#deployment">Deployment</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="badge">● EC2 Web Server Project</div>
+
+            <h1>
+                Automate Your<br>
+                <span class="gradient">Website Deployment</span>
+            </h1>
+
+            <p>
+                A hands-on DevOps project demonstrating website deployment
+                using Git, GitHub Actions, a self-hosted runner, AWS EC2,
+                and Apache HTTP Server.
+            </p>
+
+            <div class="buttons">
+                <a class="button primary"
+                   href="https://github.com/shindevaibhavi290-prog/git-action-project"
+                   target="_blank" rel="noopener noreferrer">
+                    View GitHub Repository →
+                </a>
+
+                <a class="button secondary"
+                   href="https://github.com/shindevaibhavi290-prog/git-action-project/actions"
+                   target="_blank" rel="noopener noreferrer">
+                    View Workflow Runs →
+                </a>
+            </div>
+        </section>
+
+        <section class="content" id="about">
+            <h2 class="section-title">About This Project</h2>
+            <p class="section-description">
+                A practical example of automating deployment to a cloud server.
+            </p>
+
+            <div class="grid">
+                <article class="card">
+                    <div class="icon">🚀</div>
+                    <h3>Automated Deployment</h3>
+                    <p>Push website changes to GitHub and run the configured deployment workflow.</p>
+                </article>
+
+                <article class="card">
+                    <div class="icon">☁️</div>
+                    <h3>Cloud Hosting</h3>
+                    <p>AWS EC2 provides the Linux environment for hosting this website.</p>
+                </article>
+
+                <article class="card">
+                    <div class="icon">🌐</div>
+                    <h3>Apache Server</h3>
+                    <p>Apache HTTP Server serves the website to visitors over HTTP.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content" id="technologies">
+            <h2 class="section-title">Technologies Used</h2>
+            <p class="section-description">
+                Tools used to build and deploy this website.
+            </p>
+
+            <div class="grid">
+                <article class="card">
+                    <div class="icon">🐙</div>
+                    <h3>Git & GitHub</h3>
+                    <p>Version control and source code management.</p>
+                </article>
+
+                <article class="card">
+                    <div class="icon">⚙️</div>
+                    <h3>GitHub Actions</h3>
+                    <p>Workflow automation for deployment tasks.</p>
+                </article>
+
+                <article class="card">
+                    <div class="icon">☁️</div>
+                    <h3>AWS EC2</h3>
+                    <p>Cloud compute instance hosting the website.</p>
+                </article>
+
+                <article class="card">
+                    <div class="icon">🪶</div>
+                    <h3>Apache HTTP Server</h3>
+                    <p>Serves the HTML page from the web document root.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content" id="pipeline">
+            <h2 class="section-title">CI/CD Pipeline</h2>
+            <p class="section-description">
+                How a code change reaches the website.
+            </p>
+
+            <div class="steps">
+                <article class="step">
+                    <div class="number">1</div>
+                    <h3>Write Code</h3>
+                    <p>Update the website locally.</p>
+                </article>
+
+                <article class="step">
+                    <div class="number">2</div>
+                    <h3>Commit & Push</h3>
+                    <p>Push changes to the GitHub repository.</p>
+                </article>
+
+                <article class="step">
+                    <div class="number">3</div>
+                    <h3>Run Workflow</h3>
+                    <p>GitHub Actions starts the configured workflow.</p>
+                </article>
+
+                <article class="step">
+                    <div class="number">4</div>
+                    <h3>Deploy to EC2</h3>
+                    <p>The runner executes the deployment steps.</p>
+                </article>
+
+                <article class="step">
+                    <div class="number">5</div>
+                    <h3>Serve Website</h3>
+                    <p>Apache delivers the deployed HTML page.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content" id="deployment">
+            <h2 class="section-title">Deployment Information</h2>
+            <p class="section-description">
+                Hosting environment for this project.
+            </p>
+
+            <div class="grid">
+                <article class="card">
+                    <h3>Cloud Platform</h3>
+                    <p>Amazon Web Services (AWS)</p>
+                </article>
+
+                <article class="card">
+                    <h3>Compute Service</h3>
+                    <p>Amazon EC2 — Linux server</p>
+                </article>
+
+                <article class="card">
+                    <h3>Web Server</h3>
+                    <p>Apache HTTP Server (httpd)</p>
+                </article>
+
+                <article class="card">
+                    <h3>Automation</h3>
+                    <p>GitHub Actions workflow</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="status">
+                <div class="status-icon">✅</div>
+                <div>
+                    <h2>Deployment Project</h2>
+                    <p>
+                        This page is designed to be served by Apache on AWS EC2.
+                        Check your GitHub Actions run to confirm deployment success.
+                    </p>
+
+                    <div class="tags">
+                        <span class="tag">Git</span>
+                        <span class="tag">GitHub Actions</span>
+                        <span class="tag">AWS EC2</span>
+                        <span class="tag">Apache</span>
+                        <span class="tag">CI/CD</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>DevOps CI/CD Project</strong></p>
+        <p>Automated website deployment using GitHub Actions and AWS EC2.</p>
+        <p>Built for hands-on DevOps learning.</p>
+    </footer>
+</body>
+</html>
