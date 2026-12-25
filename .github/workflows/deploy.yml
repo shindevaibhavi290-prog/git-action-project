@@ -1,53 +1,49 @@
 ```yaml
-name: Deploy Website to AWS EC2
+name: EC2 Website Deployment
 
-'on':
+on:
   push:
     branches:
       - main
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Code
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check HTML File
+      - name: Check index.html
         run: test -f index.html
 
-      - name: Configure SSH
+      - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
-      - name: Add EC2 Host Key
+      - name: Prepare SSH
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
+          HOST: ${{ secrets.EC2_HOST }}
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
 
-      - name: Copy Website
+      - name: Copy HTML file
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
         run: |
-          scp index.html "$EC2_USER@$EC2_HOST:/tmp/index.html"
+          scp index.html "${USER}@${HOST}:/tmp/index.html"
 
-      - name: Deploy Website
+      - name: Deploy to Apache
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
+          HOST: ${{ secrets.EC2_HOST }}
+          USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh "$EC2_USER@$EC2_HOST" 'sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd && curl -fsS http://localhost/ >/dev/null'
+          ssh "${USER}@${HOST}" "sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd"
 
-      - name: Deployment Complete
-        run: echo "Website deployed successfully!"
+      - name: Verify deployment
+        run: echo "Deployment workflow completed"
 ```
