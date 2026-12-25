@@ -1,4 +1,3 @@
-```yaml
 name: EC2 Website Deployment
 
 on:
@@ -47,4 +46,3 @@ jobs:
 
       - name: Deployment complete
         run: echo "Website deployed successfully!"
-```
