@@ -15,35 +15,36 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Check index.html
+      - name: Check website file
         run: test -f index.html
 
-      - name: Start SSH agent
+      - name: Configure SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
 
       - name: Prepare SSH
         env:
-          HOST: ${{ secrets.EC2_HOST }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
 
-      - name: Copy HTML file
+      - name: Copy website
         env:
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          scp index.html "${USER}@${HOST}:/tmp/index.html"
+          scp index.html "$EC2_USER@$EC2_HOST:/tmp/index.html"
 
-      - name: Deploy to Apache
+      - name: Deploy website
         env:
-          HOST: ${{ secrets.EC2_HOST }}
-          USER: ${{ secrets.EC2_USER }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
         run: |
-          ssh "${USER}@${HOST}" "sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd"
+          ssh "$EC2_USER@$EC2_HOST" 'sudo install -o apache -g apache -m 644 /tmp/index.html /var/www/html/index.html && sudo systemctl enable --now httpd && sudo systemctl reload httpd'
 
-      - name: Verify deployment
-        run: echo "Deployment workflow completed"
+      - name: Deployment complete
+        run: echo "Website deployed successfully!"
 ```
